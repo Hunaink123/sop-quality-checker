@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post-merger process assistant</title>
+<meta name="description" content="Demo of an assistant that answers process questions after a merger, shows its source and passes unclear questions to a person. All content is made up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#111,#f1eee9);--panel:light-dark(#fff,#23201d);--mute:light-dark(#5c5751,#b3aca3);--line:light-dark(#cbc6be,#443f39);--red:light-dark(#b52f17,#ff8a6e);--mark:light-dark(#ffd9cf,#6b2a1b);--on:light-dark(#fff,#171513)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:24px max(16px,3vw)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px}h2{font-size:21px;line-height:1.2;margin:0 0 12px}
+p{margin:0 0 10px;max-width:68ch}.m{font-size:14px;color:var(--mute)}
+button,input{font:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--ink);background:none;color:var(--ink);border-radius:0}
+button{font-weight:500;cursor:pointer;text-align:left}button[aria-pressed=true],.go{background:var(--ink);color:var(--on)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{padding-top:0}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.two>section{background:var(--panel);padding:clamp(16px,2.4vw,28px)}
+.q{background:var(--ink);color:var(--on);padding:10px 14px;margin:18px 0 10px auto;width:fit-content;max-width:88%}
+.a{border-left:0;border:1px solid var(--line);padding:14px;max-width:94%}.a.h{border-color:var(--red)}.a b.s{display:block;margin-bottom:4px}.a.h b.s{color:var(--red)}
+.a .row{margin:8px 0 0}.a button{font-size:14px}
+#log{max-height:560px;overflow-y:auto}form{display:flex;gap:8px;margin:18px 0 14px}form input{flex:1;background:var(--bg)}
+#try{display:flex;flex-wrap:wrap;gap:8px}#try button{font-size:14px;border-color:var(--line)}
+mark{background:var(--mark);color:inherit;border-bottom:2px solid var(--red)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 14px}dt{color:var(--mute)}dd{margin:0}
+.n{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}.n strong{font-size:30px;line-height:1.1;display:block}.n>div{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.how{background:var(--ink);color:var(--on)}.how>div{max-width:1240px;margin:auto;padding:36px max(16px,3vw);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}.how p{margin:0}.how h2{margin-bottom:6px}
+@media(max-width:680px){.two{grid-template-columns:minmax(0,1fr)}#log{max-height:none}}
+</style></head><body>
+<header><h1>Post-merger process assistant</h1>
+<p>After a merger, people keep asking which process to follow now. This assistant answers for their country, shows the source, and passes the question to a person when it should not answer alone.</p>
+<p class="m">Personal demo by Hunain K. The companies, countries and guides are made up. It contains no client material and is not the tool used at work. Answers are written in advance, and typed questions are matched to them by keywords. No live AI model is running.</p></header>
+<main><div class="row" id="cc" role="group" aria-label="Your country"></div>
+<div class="two"><section><h2>Ask a process question</h2><div id="log" aria-live="polite"></div>
+<form id="f"><input id="i" aria-label="Your question" placeholder="Type a question" maxlength="200" autocomplete="off"><button class="go">Ask</button></form>
+<p class="m">Or try one of these:</p><div id="try"></div></section>
+<section><h2>Source</h2><div id="src"></div><div class="n"><h2>This session</h2><div><p><strong id="na"></strong>answered with a source</p><p><strong id="nh"></strong>passed to a person</p></div></div></section></div></main>
+<div class="how"><div><div><h2>Source on every answer</h2><p>Each answer points to the guide and section it came from, so people can check it.</p></div><div><h2>Country rules come first</h2><p>If a country has an approved local rule, that rule is used in place of the group one.</p></div><div><h2>People handle exceptions</h2><p>Requests to skip a rule, and questions with no source, go to the process owner.</p></div></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T=[
+{k:"purchase purchases buy buying approve approves approval order laptop spend",o:"Purchasing Lead",d:"PG-02 Group purchasing guide",s:"Section 3, Approvals",t:"Purchases up to 5,000 are approved by the line manager. Purchases above 5,000 also need approval from the Finance Lead.",a:"Your line manager approves purchases up to 5,000. Above that, you also need the Finance Lead."},
+{k:"supplier suppliers vendor vendors onboard register",o:"Purchasing Lead",d:"SG-01 Supplier guide",s:"Section 2, New suppliers",t:"Purchasing checks every new supplier before the first order. Allow 5 working days for the check.",a:"Send the supplier's details to Purchasing before you place an order. The check takes up to 5 working days."},
+{k:"travel trip flight flights hotel book booking",o:"Travel Manager",d:"TR-04 Group travel guide",s:"Section 1, Booking",t:"Book all business travel through the group travel portal.",a:"Book it through the group travel portal.",
+B:{d:"LN-B-03 Country B local note",s:"Section 1, Travel",t:"Until 30 June 2027, Country B teams keep using their local travel agent.",a:"Keep using your local travel agent until 30 June 2027. Country B has an approved local rule for this."}},
+{k:"contract contracts sign signs signature legal",o:"Legal Lead",d:"CS-03 Contract signing guide",s:"Section 4, Signatures",t:"Contracts are reviewed by Legal and then signed by the Country Head.",a:"Legal reviews the contract first, and then the Country Head signs it.",
+B:{d:"LN-B-05 Country B local note",s:"Section 2, Contracts",t:"Contracts are reviewed by Legal, signed by the Country Head and then stamped by a local notary.",a:"Legal reviews it, the Country Head signs it, and a local notary then stamps it. The stamp is a Country B rule."}},
+{k:"document documents file files save store storage folder drive library",o:"Document Manager",d:"DS-05 Document storage guide",s:"Section 2, Where to save",t:"Save final documents in the shared library. The old drive has been read-only since 1 October 2026.",a:"Save final documents in the shared library. You can still open files on the old drive, but you can't save there."}];
+const Q=["Who approves a purchase of 8,000?","How do I book a business trip?","Who signs a contract?","Can I skip Legal for an urgent contract?","Will my job title change?"];
+const EX=/\b(skip|bypass|avoid|ignore|exception|waive|without|urgent|urgently)\b/i;
+let c="A",log=[],sel=-1;
+const find=q=>{const w=q.toLowerCase().match(/[a-z]+/g)||[];let b=null,m=0;for(const t of T){const n=w.filter(x=>t.k.split(" ").includes(x)).length;if(n>m){m=n;b=t}}return b};
+function ask(q){const t=find(q),r=t&&(c=="B"&&t.B||t),e={q,c};
+if(t&&!EX.test(q))Object.assign(e,{ok:1,a:r.a,r,o:t.o});
+else Object.assign(e,{ok:0,o:t?t.o:"Integration Office",r:r||null,a:t?"This asks for an exception to a rule, so I can't decide it.":"I couldn't find this in the approved guides, so I won't guess."});
+log.push(e);sel=log.length-1;draw(1)}
+function draw(end){
+$('cc').innerHTML='<span>Your country:</span>'+["A","B"].map(x=>`<button data-c="${x}" aria-pressed="${x==c}">Country ${x}</button>`).join('');
+$('log').innerHTML=log.map((e,i)=>`<div class="q">${esc(e.q)}</div><div class="a ${e.ok?"":"h"}"><b class="s">${e.ok?"Answer for Country "+e.c:"Passed to a person"}</b>${esc(e.a)}${e.ok?"":`<p style="margin:8px 0 0"><b>Goes to:</b> ${e.o}, Country ${e.c}, with your question${e.r?" and the related rule":""}. (Demo only, nothing is sent.)</p>`}<div class="row">${e.r?`<button data-s="${i}" aria-pressed="${i==sel}">${esc(e.r.d.split(" ")[0])}, ${esc(e.r.s.split(",")[0])}</button>`:""}${e.ok?`<button data-h="${i}">This didn't help</button>`:""}</div></div>`).join('');
+const e=log[sel],r=e?.r;$('src').innerHTML=r?`<dl><dt>Guide</dt><dd>${r.d}</dd><dt>Part</dt><dd>${r.s}</dd><dt>Used for</dt><dd>Country ${e.c}</dd><dt>Owner</dt><dd>${e.o}</dd></dl><p><mark>${r.t}</mark></p>`:"<p>No approved guide covers this question, so there is no source to show.</p>";
+$('na').textContent=log.filter(e=>e.ok).length;$('nh').textContent=log.filter(e=>!e.ok).length;
+if(end)$('log').scrollTop=$('log').scrollHeight}
+$('try').innerHTML=Q.map((q,i)=>`<button data-q="${i}">${q}</button>`).join('');
+$('f').addEventListener('submit',e=>{e.preventDefault();const q=$('i').value.trim();if(q){ask(q);$('i').value=""}});
+document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
+if(d.c){c=d.c;draw()}else if(d.q)ask(Q[d.q]);else if(d.s){sel=+d.s;draw()}
+else if(d.h){Object.assign(log[d.h],{ok:0,a:"You said the answer didn't help, so a person will look at it."});sel=+d.h;draw()}});
+c="B";ask(Q[1]);ask(Q[3]);sel=0;draw(1);
+}
+</script></body></html>
